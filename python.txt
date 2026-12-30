@@ -1,0 +1,390 @@
+//----------(1)-----------
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+
+//----------(2)-----------
+data = {
+    'Study_Hours': [2, 3, 4, 5, 6, 7, 8, 9, 1, 4],
+    'Attendance': [50, 60, 65, 70, 75, 80, 85, 95, 40, 68],
+    'Previous_Marks': [35, 40, 45, 50, 55, 65, 70, 85, 25, 48],
+    'Exam_Marks': [40, 45, 50, 55, 60, 70, 78, 90, 30, 53]
+}
+
+df = pd.DataFrame(data)
+print(df)
+
+//----------(3)-----------
+print("First 5 Records:")
+print(df.head())
+
+print("\nDataset Information:")
+print(df.info())
+
+print("\nStatistical Summary:")
+print(df.describe())
+
+//----------(4)-----------
+plt.scatter(df['Study_Hours'], df['Exam_Marks'])
+
+plt.xlabel('Study Hours')
+plt.ylabel('Exam Marks')
+plt.title('Study Hours vs Exam Marks')
+
+plt.show()
+
+//----------(5)-----------
+X = df[['Study_Hours', 'Attendance', 'Previous_Marks']]
+
+y = df['Exam_Marks']
+
+print("Features:")
+print(X)
+
+print("\nTarget:")
+print(y)
+
+//----------(6)-----------
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+print("Training Features:", X_train.shape)
+print("Testing Features:", X_test.shape)
+
+print("Training Target:", y_train.shape)
+print("Testing Target:", y_test.shape)
+
+//----------(7)-----------
+from sklearn.linear_model import LinearRegression
+
+model = LinearRegression()
+
+//----------(8)-----------
+model.fit(X_train, y_train)
+
+print("Model Training Completed!")
+
+//----------(9)-----------
+predictions = model.predict(X_test)
+
+print("Predicted Marks:")
+print(predictions)
+
+print("\nActual Marks:")
+print(y_test.values)
+
+
+//----------(10)-----------
+results = pd.DataFrame({
+    'Actual Marks': y_test.values,
+    'Predicted Marks': predictions
+})
+
+print(results)
+
+//----------(11)-----------
+new_student = pd.DataFrame({
+    'Study_Hours': [8],
+    'Attendance': [85],
+    'Previous_Marks': [70]
+})
+
+predicted_mark = model.predict(new_student)
+
+print("Predicted Exam Mark:", predicted_mark[0])
+
+//----------(12)-----------
+from sklearn.metrics import (
+    mean_absolute_error,
+    mean_squared_error,
+    r2_score
+)
+
+//----------(12)-----------
+mae = mean_absolute_error(y_test, predictions)
+
+mse = mean_squared_error(y_test, predictions)
+
+r2 = r2_score(y_test, predictions)
+
+print("Mean Absolute Error:", mae)
+print("Mean Squared Error:", mse)
+print("R2 Score:", r2)
+
+//----------(13)-----------
+comparison = pd.DataFrame({
+    'Actual Marks': y_test.values,
+    'Predicted Marks': predictions
+})
+
+comparison['Difference'] = (
+    comparison['Actual Marks'] -
+    comparison['Predicted Marks']
+)
+
+print(comparison)
+
+//----------(14)-----------
+plt.scatter(y_test, predictions)
+
+plt.plot(
+    [y_test.min(), y_test.max()],
+    [y_test.min(), y_test.max()],
+    linestyle='--'
+)
+
+plt.xlabel("Actual Marks")
+plt.ylabel("Predicted Marks")
+
+plt.title("Actual vs Predicted Marks")
+
+plt.show()
+
+//----------(15)-----------
+import pandas as pd
+from sklearn.linear_model import LinearRegression
+
+# Create Dataset
+data = {
+    'Study_Hours': [2, 3, 4, 5, 6, 7, 8, 9, 1, 4],
+    'Attendance': [50, 60, 65, 70, 75, 80, 85, 95, 40, 68],
+    'Previous_Marks': [35, 40, 45, 50, 55, 65, 70, 85, 25, 48],
+    'Exam_Marks': [40, 45, 50, 55, 60, 70, 78, 90, 30, 53]
+}
+
+df = pd.DataFrame(data)
+
+# Select Features and Target
+X = df[['Study_Hours', 'Attendance', 'Previous_Marks']]
+y = df['Exam_Marks']
+
+# Train Model
+model = LinearRegression()
+model.fit(X, y)
+
+print("Student Performance Prediction System")
+
+# Get Student Details
+try:
+    study_hours = float(input("Enter Study Hours: "))
+    attendance = float(input("Enter Attendance (%): "))
+    previous_marks = float(input("Enter Previous Marks: "))
+
+    # Validate Inputs
+    if not 0 <= study_hours <= 24:
+        print("Invalid Study Hours!")
+
+    elif not 0 <= attendance <= 100:
+        print("Invalid Attendance!")
+
+    elif not 0 <= previous_marks <= 100:
+        print("Invalid Previous Marks!")
+
+    else:
+        # Predict Marks
+        student = pd.DataFrame({
+            'Study_Hours': [study_hours],
+            'Attendance': [attendance],
+            'Previous_Marks': [previous_marks]
+        })
+
+        prediction = model.predict(student)[0]
+
+        prediction = max(0, min(100, prediction))
+
+        print("\nPredicted Exam Marks:", round(prediction, 2))
+
+        # Performance Category
+        if prediction >= 75:
+            category = "Excellent"
+
+        elif prediction >= 65:
+            category = "Very Good"
+
+        elif prediction >= 50:
+            category = "Good"
+
+        elif prediction >= 35:
+            category = "Average"
+
+        else:
+            category = "Needs Improvement"
+
+        print("Performance Level:", category)
+
+except ValueError:
+    print("Please enter valid numerical values.")
+	
+	//----------(16)-----------
+	!pip install -q streamlit pyngrok scikit-learn pandas numpy
+	
+	//----------(17)-----------
+	%%writefile app.py
+
+import streamlit as st
+import pandas as pd
+
+from sklearn.linear_model import LinearRegression
+
+# Page Configuration
+st.set_page_config(
+    page_title="AI Student Performance Predictor",
+    page_icon="🎓",
+    layout="centered"
+)
+
+# Dataset
+data = {
+    'Study_Hours': [2, 3, 4, 5, 6, 7, 8, 9, 1, 4],
+    'Attendance': [50, 60, 65, 70, 75, 80, 85, 95, 40, 68],
+    'Previous_Marks': [35, 40, 45, 50, 55, 65, 70, 85, 25, 48],
+    'Exam_Marks': [40, 45, 50, 55, 60, 70, 78, 90, 30, 53]
+}
+
+df = pd.DataFrame(data)
+
+# Features and Target
+X = df[['Study_Hours', 'Attendance', 'Previous_Marks']]
+y = df['Exam_Marks']
+
+# Train Model
+model = LinearRegression()
+model.fit(X, y)
+
+# Application Title
+st.title("🎓 AI Student Performance Predictor")
+
+st.write(
+    "Predict student examination performance "
+    "using Machine Learning."
+)
+
+st.divider()
+
+# Student Input
+st.subheader("Enter Student Details")
+
+study_hours = st.number_input(
+    "Study Hours per Day",
+    min_value=0.0,
+    max_value=24.0,
+    value=5.0
+)
+
+attendance = st.number_input(
+    "Attendance Percentage",
+    min_value=0.0,
+    max_value=100.0,
+    value=75.0
+)
+
+previous_marks = st.number_input(
+    "Previous Examination Marks",
+    min_value=0.0,
+    max_value=100.0,
+    value=60.0
+)
+
+# Prediction Button
+if st.button("Predict Student Performance"):
+
+    student = pd.DataFrame({
+        'Study_Hours': [study_hours],
+        'Attendance': [attendance],
+        'Previous_Marks': [previous_marks]
+    })
+
+    prediction = model.predict(student)[0]
+
+    prediction = max(0, min(100, prediction))
+
+    # Performance Category
+    if prediction >= 75:
+        category = "Excellent"
+
+    elif prediction >= 65:
+        category = "Very Good"
+
+    elif prediction >= 50:
+        category = "Good"
+
+    elif prediction >= 35:
+        category = "Average"
+
+    else:
+        category = "Needs Improvement"
+
+    st.success("Prediction Completed!")
+
+    st.metric(
+        label="Predicted Exam Marks",
+        value=f"{prediction:.2f}"
+    )
+
+    st.subheader("Student Performance Level")
+
+    st.info(category)
+
+    st.progress(int(prediction))
+
+    st.write("### Student Input Summary")
+
+    st.write(student)
+
+st.divider()
+
+st.caption(
+    "AI Student Performance Predictor | "
+    "Developed using Python and Machine Learning"
+)
+
+//----------(18)-----------
+from pyngrok import ngrok
+
+//----------(19)-----------
+from pyngrok import ngrok
+
+from getpass import getpass
+
+token = getpass("Enter ngrok Authtoken: ")
+
+ngrok.set_auth_token(token)
+
+print("ngrok configured successfully!")
+
+//----------(20)-----------
+import subprocess
+import time
+
+# Start Streamlit
+
+process = subprocess.Popen(
+    [
+        "streamlit",
+        "run",
+        "app.py",
+        "--server.port",
+        "8501",
+        "--server.address",
+        "0.0.0.0"
+    ],
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.STDOUT
+)
+
+time.sleep(5)
+
+# Create Public URL
+
+public_url = ngrok.connect(8501)
+
+print("AI Application Started!")
+print("Open this URL:", public_url)
+
+
